@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quorvin — 1:1 Weekend Coding Tutoring &amp; Mentoring</title>
+  <meta name="description" content="Low-key 1-on-1 weekend tutoring and mentoring for learning Python, debugging code, Applied NLP, and practical AI projects using public datasets.">
+  <meta name="theme-color" content="#FAFAFA">
+
+  <script>
+    /* =====================================================================
+       SITE CONFIGURATION
+       Edit the values below without touching the layout or CSS.
+       Empty strings ("") and empty arrays ([]) are hidden automatically.
+       ===================================================================== */
+    const SITE_CONFIG = {
+      site: {
+        brand: "Quorvin",
+        hostName: "Levi",
+        domain: "https://quorvin.biz.id",
+        language: "en",
+        themeDefault: "light",
+        allowThemeToggle: true
+      },
+      contact: {
+        primaryChannel: "whatsapp",
+        /*
+          Split your WhatsApp digits (country code + number, no '+' or spaces)
+          across these arrays so scrapers can't grab a raw phone string.
+          Example for +62 812 3456 7890 -> ["62", "812"], ["3456"], ["7890"]
+        */
+        whatsappParts: [
+          ["62", "878"],
+          ["96", "83"],
+          ["02", "82"]
+        ],
+        whatsappPrefill: "Hi! I saw your coding tutoring page and I'm interested in a 1:1 weekend session. What I'd like to learn: ",
+        email: "Rozakalfi@gmail.com",
+        emailSubject: "1:1 Coding Mentoring Inquiry",
+        discordHandle: "",
+        bookingUrl: "",
+        starterRepos: [
+          // Example: { label: "Python Basics Colab", url: "https://github.com/quorvin/..." }
+        ]
+      }
+    };
+
+    // Apply saved theme before first paint to prevent flash
+    (function () {
+      try {
+        const saved = localStorage.getItem("quorvin-theme");
+        const initial = saved || SITE_CONFIG.site.themeDefault || "light";
+        document.documentElement.setAttribute("data-theme", initial);
+      } catch (_) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --surface-subtle: #F4F4F5;
+      --text: #18181B;
+      --text-muted: #52525B;
+      --border: #E4E4E7;
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-soft: rgba(15, 118, 110, 0.08);
+      --accent-text: #FFFFFF;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --max-w: 760px;
+      --radius: 8px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F1112;
+      --surface: #171A1C;
+      --surface-subtle: #1F2326;
+      --text: #F4F4F5;
+      --text-muted: #A1A1AA;
+      --border: #272B2F;
+      --accent: #2DD4BF;
+      --accent-hover: #5EEAD4;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --accent-text: #042F2E;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--accent);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    /* Typography helpers */
+    .mono-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--surface-subtle);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      flex-wrap: wrap;
+    }
+
+    .wordmark {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a {
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .theme-btn {
+      appearance: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Sections */
+    section {
+      padding: 3.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.35rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0.25rem 0 0.4rem;
+    }
+
+    .section-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.25rem 0 3.75rem;
+    }
+
+    .availability-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 4.5vw, 2.45rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin: 0 0 1rem;
+    }
+
+    .hero-sub {
+      font-size: 1.075rem;
+      color: var(--text-muted);
+      max-width: 62ch;
+      margin: 0 0 1.85rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.7rem 1.35rem;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: var(--accent-text);
+    }
+
+    .btn-secondary-link {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .btn-secondary-link:hover {
+      color: var(--text);
+    }
+
+    .fallback-contact {
+      margin: 1rem 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .fallback-contact a {
+      color: var(--text);
+    }
+
+    /* 2x2 Grid: What We Learn */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 650;
+      margin: 0 0 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .card-meta {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Steps: How Sessions Work */
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 2.75rem 1fr;
+      gap: 1rem;
+      align-items: start;
+      padding: 1.1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding-top: 0.1rem;
+    }
+
+    .step-item h3 {
+      font-size: 0.98rem;
+      font-weight: 650;
+      margin: 0 0 0.25rem;
+    }
+
+    .step-item p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .price-card .price-tag {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .price-card .price-tag span {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .price-card h3 {
+      font-size: 1rem;
+      font-weight: 650;
+      margin: 0;
+    }
+
+    .price-card .duration {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .price-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .price-highlights {
+      margin: 0.25rem 0 0;
+      padding-left: 1.1rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .price-highlights li {
+      margin-bottom: 0.25rem;
+    }
+
+    .rate-note {
+      margin: 1.1rem 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Schedule Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+    }
+
+    .time-mono {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      white-space: nowrap;
+      color: var(--accent);
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.15rem;
+    }
+
+    details[open] {
+      border-color: var(--accent);
+    }
+
+    summary {
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "−";
+      color: var(--accent);
+    }
+
+    details p {
+      margin: 0.7rem 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      padding: 2.5rem 0 3.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .footer-links button:hover {
+      color: var(--accent);
+    }
+
+    .copyright {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .grid-2,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 3rem 0 2.75rem;
+      }
+
+      section {
+        padding: 2.75rem 0;
+      }
+
+      .step-item {
+        grid-template-columns: 2.2rem 1fr;
+        gap: 0.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Minimal Top Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="wordmark">Quorvin</a>
+      <div class="nav-wrap">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#learn">What We Learn</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#schedule">Schedule</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- 2. Hero Section -->
+    <section class="hero">
+      <div class="availability-pill">Sat &amp; Sun · 1-on-1 online · Public/dummy data only</div>
+      <h1>Want 1:1 mentoring or tutoring to learn to code?</h1>
+      <p class="hero-sub">
+        Relaxed weekend sessions hosted by Levi to help you learn Python, debug your code, or build practical NLP and AI projects step by step—at your own pace.
+      </p>
+      <div class="hero-actions">
+        <button type="button" class="btn-primary js-whatsapp-cta">Chat on WhatsApp</button>
+        <a href="#learn" class="btn-secondary-link">See topics &amp; rates ↓</a>
+      </div>
+      <p id="hero-fallback" class="fallback-contact" hidden></p>
+    </section>
+
+    <!-- 3. What We Can Learn -->
+    <section id="learn">
+      <div class="section-header">
+        <div class="mono-label">Topics</div>
+        <h2>What We Can Learn</h2>
+        <p>Plain-language, hands-on sessions focused on fundamentals you can actually use.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <span class="card-meta">Beginner friendly</span>
+          <h3>Learning to Code &amp; Python Basics</h3>
+          <p>Variables, functions, clean code structure, reading errors, and building small scripts from scratch.</p>
+        </article>
+
+        <article class="card">
+          <span class="card-meta">All levels</span>
+          <h3>Code Mentoring &amp; Debugging</h3>
+          <p>Live screen-share walkthroughs where you drive the keyboard and we untangle bugs or refactor messy code together.</p>
+        </article>
+
+        <article class="card">
+          <span class="card-meta">Intermediate</span>
+          <h3>Applied NLP &amp; Text Pipelines</h3>
+          <p>Text cleaning, embeddings, sentiment analysis, Hugging Face basics, and structured JSON outputs with LLMs.</p>
+        </article>
+
+        <article class="card">
+          <span class="card-meta">Intermediate</span>
+          <h3>RAG &amp; Practical AI Projects</h3>
+          <p>Starter notebooks using Google Colab, vector search (e.g., Qdrant), LangChain/LlamaIndex basics, and safe PII-masking patterns.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. How Sessions Work -->
+    <section id="how-it-works">
+      <div class="section-header">
+        <div class="mono-label">Process</div>
+        <h2>How Sessions Work</h2>
+        <p>Simple, unhurried, and structured around whatever you are working on.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step-item">
+          <span class="step-num">01</span>
+          <div>
+            <h3>Pick a goal</h3>
+            <p>Tell me what you're learning or stuck on before we meet—no prior perfection needed.</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">02</span>
+          <div>
+            <h3>Learn live on weekends</h3>
+            <p>60-minute Google Meet or Discord session using Google Colab / free-tier tools. You drive the code so it actually sticks.</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">03</span>
+          <div>
+            <h3>Keep the notes</h3>
+            <p>Walk away with clean example code and a small optional practice tweak for next week.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 5. Simple Pricing -->
+    <section id="pricing">
+      <div class="section-header">
+        <div class="mono-label">Rates</div>
+        <h2>Simple Pricing</h2>
+        <p>Transparent founding rates in USD for initial weekend sessions.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card">
+          <span class="card-meta">Founding rate</span>
+          <h3>Single Session</h3>
+          <div class="price-tag">$30 <span>USD</span></div>
+          <div class="duration">60 min live</div>
+          <p>Live 1-on-1 tutoring, coding Q&amp;A, or debugging help.</p>
+          <ul class="price-highlights">
+            <li>Google Meet or Discord screen-share</li>
+            <li>Tailored to your current learning goal</li>
+            <li>Public or dummy datasets only</li>
+          </ul>
+        </article>
+
+        <article class="price-card">
+          <span class="card-meta">Best for momentum</span>
+          <h3>5-Session Learning Track</h3>
+          <div class="price-tag">$150 <span>USD</span></div>
+          <div class="duration">5 × 60 min (valid 8 weeks)</div>
+          <p>Structured path from Python/code basics to an Applied NLP or AI mini-project.</p>
+          <ul class="price-highlights">
+            <li>Step-by-step Colab notebooks included</li>
+            <li>Reschedule up to 24 hours ahead</li>
+            <li>Small practice prompt between weeks</li>
+          </ul>
+        </article>
+
+        <article class="price-card">
+          <span class="card-meta">Best for US/Canada</span>
+          <h3>Async Code Review</h3>
+          <div class="price-tag">$40 <span>USD</span></div>
+          <div class="duration">Delivered over the weekend</div>
+          <p>Send a public/learning GitHub repo or PR; receive inline notes + a 15-minute recorded walkthrough over the weekend.</p>
+          <ul class="price-highlights">
+            <li>Inline notes on readability &amp; bugs</li>
+            <li>15-minute recorded walkthrough</li>
+            <li>Practical next-step suggestions</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="rate-note">Local learner in Indonesia? Reach out for local IDR rates.</p>
+    </section>
+
+    <!-- 6. Weekend Schedule & Timezones -->
+    <section id="schedule">
+      <div class="section-header">
+        <div class="mono-label">Availability</div>
+        <h2>Weekend Schedule &amp; Timezones</h2>
+        <p>All sessions run Saturday &amp; Sunday (WIB / UTC+7).</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Block</th>
+              <th>Base Time (WIB)</th>
+              <th>Approximate Local Times</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Morning block</strong></td>
+              <td class="time-mono">09:00–13:00 WIB</td>
+              <td>Singapore/Perth 10:00–14:00 · Tokyo/Seoul 11:00–15:00 · Sydney 12:00–16:00 AEST / 13:00–17:00 AEDT</td>
+            </tr>
+            <tr>
+              <td><strong>Afternoon block</strong></td>
+              <td class="time-mono">14:00–18:00 WIB</td>
+              <td>London 07:00–11:00 GMT / 08:00–12:00 BST · Central Europe 08:00–12:00 CET / 09:00–13:00 CEST</td>
+            </tr>
+            <tr>
+              <td><strong>Americas (US/Canada)</strong></td>
+              <td class="time-mono">Async only</td>
+              <td>Async Code Review recommended instead of late-night calls.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. Ground Rules & FAQ -->
+    <section id="faq">
+      <div class="section-header">
+        <div class="mono-label">FAQ</div>
+        <h2>Ground Rules &amp; FAQ</h2>
+        <p>A few quick notes so we stay on the same page before our first session.</p>
+      </div>
+
+      <div class="faq-list">
+        <details>
+          <summary>Do I need to share real work data?</summary>
+          <p>No—please only bring public, personal-learning, or synthetic/dummy repos and datasets. No proprietary company code, API keys, or real customer data.</p>
+        </details>
+
+        <details>
+          <summary>Do you build projects or do freelance coding for me?</summary>
+          <p>No. Sessions are strictly 1-on-1 teaching, mentoring, and guided code walkthroughs so you learn how to build and fix it yourself.</p>
+        </details>
+
+        <details>
+          <summary>What tools do I need?</summary>
+          <p>Just a browser and a Google account—we use Google Colab and free-tier APIs by default.</p>
+        </details>
+
+        <details>
+          <summary>What if I need to reschedule?</summary>
+          <p>Just message at least 24 hours ahead and we'll move it to another weekend slot.</p>
+        </details>
+
+        <details>
+          <summary>How do we book and pay?</summary>
+          <p>Message me on WhatsApp with what you'd like to learn and your timezone. We'll pick a weekend slot, confirm payment (Wise for international or local bank transfer in Indonesia), and then I'll send the calendar invite.</p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 8. Simple Footer / Contact -->
+  <footer>
+    <div class="container footer-inner">
+      <p style="margin:0;">Questions first? Send a quick message about what you want to learn.</p>
+      <div id="footer-links" class="footer-links">
+        <button type="button" class="js-whatsapp-cta">WhatsApp</button>
+      </div>
+      <div class="copyright">© 2026 Quorvin</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const cfg = window.SITE_CONFIG || SITE_CONFIG;
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("theme-toggle");
+
+      // Theme toggle
+      function syncThemeButton() {
+        const current = root.getAttribute("data-theme") || "light";
+        if (toggleBtn) {
+          toggleBtn.textContent = current === "dark" ? "Light" : "Dark";
+          toggleBtn.setAttribute(
+            "aria-label",
+            current === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          );
+        }
+      }
+
+      if (!cfg.site.allowThemeToggle && toggleBtn) {
+        toggleBtn.style.display = "none";
+      } else if (toggleBtn) {
+        syncThemeButton();
+        toggleBtn.addEventListener("click", function () {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("quorvin-theme", next);
+          } catch (_) {}
+          syncThemeButton();
+        });
+      }
+
+      // Dynamic WhatsApp URL builder (never exposed as raw digits in static HTML)
+      function openWhatsApp() {
+        const parts = (cfg.contact && cfg.contact.whatsappParts) || [];
+        const digits = parts.flat().join("").replace(/\D/g, "");
+        const message = encodeURIComponent((cfg.contact && cfg.contact.whatsappPrefill) || "");
+        if (!digits || digits.length < 7) {
+          return;
+        }
+        const url = "https://wa.me/" + digits + (message ? "?text=" + message : "");
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      document.querySelectorAll(".js-whatsapp-cta").forEach(function (btn) {
+        btn.addEventListener("click", openWhatsApp);
+      });
+
+      // Quiet fallback links underneath Hero CTA (only render what is filled in)
+      const fallbackEl = document.getElementById("hero-fallback");
+      const footerLinks = document.getElementById("footer-links");
+      const hasEmail = Boolean(cfg.contact && cfg.contact.email && cfg.contact.email.trim());
+      const hasDiscord = Boolean(cfg.contact && cfg.contact.discordHandle && cfg.contact.discordHandle.trim());
+      const hasBooking = Boolean(cfg.contact && cfg.contact.bookingUrl && cfg.contact.bookingUrl.trim());
+      const repos = (cfg.contact && Array.isArray(cfg.contact.starterRepos)) ? cfg.contact.starterRepos : [];
+
+      if (fallbackEl && (hasEmail || hasDiscord)) {
+        const parts = [];
+        if (hasDiscord) {
+          parts.push('Discord (<code>' + cfg.contact.discordHandle.trim() + '</code>)');
+        }
+        if (hasEmail) {
+          const subj = encodeURIComponent((cfg.contact.emailSubject || "1:1 Coding Mentoring Inquiry"));
+          parts.push('<a href="mailto:' + cfg.contact.email.trim() + '?subject=' + subj + '">email</a>');
+        }
+        fallbackEl.innerHTML = "Prefer " + parts.join(" or ") + "? Reach me there instead.";
+        fallbackEl.hidden = false;
+      }
+
+      // Populate optional footer links from config
+      if (footerLinks) {
+        if (hasEmail) {
+          const subj = encodeURIComponent((cfg.contact.emailSubject || "1:1 Coding Mentoring Inquiry"));
+          const a = document.createElement("a");
+          a.href = "mailto:" + cfg.contact.email.trim() + "?subject=" + subj;
+          a.textContent = cfg.contact.email.trim();
+          footerLinks.appendChild(a);
+        }
+        if (hasDiscord) {
+          const span = document.createElement("span");
+          span.innerHTML = "Discord: <code>" + cfg.contact.discordHandle.trim() + "</code>";
+          footerLinks.appendChild(span);
+        }
+        if (hasBooking) {
+          const a = document.createElement("a");
+          a.href = cfg.contact.bookingUrl.trim();
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Booking link";
+          footerLinks.appendChild(a);
+        }
+        repos.forEach(function (repo) {
+          if (repo && repo.label && repo.url) {
+            const a = document.createElement("a");
+            a.href = repo.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = repo.label;
+            footerLinks.appendChild(a);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
